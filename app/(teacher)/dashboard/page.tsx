@@ -17,6 +17,7 @@ import { SessionRow } from "@/components/SessionRow";
 import { Spot } from "@/components/Spot";
 import { StatusBadge } from "@/components/StatusBadge";
 import type { Dashboard, IncomeReport, Student } from "@/lib/types";
+import CubeLoader from "@/components/CubeLoader";
 
 export default function DashboardPage() {
   const me = useMe();
@@ -41,7 +42,14 @@ export default function DashboardPage() {
   const series = useMemo(() => (inc ? cumulativeSeries(inc, month.days, true) : []), [inc, month]);
 
   if (err) return <p className="text-rose">{err}</p>;
-  if (!d) return <p className="text-muted">در حال بارگذاری…</p>;
+  if (!d) {
+  return (
+    <CubeLoader
+      fullScreen={false}
+      text="در حال بارگذاری "
+    />
+  );
+}
 
   const todayLabel = dateLongFa(new Date().toISOString());
   const todayCount = [...d.pendingSessions, ...d.upcomingSessions].filter((s) => dateLongFa(s.startsAt) === todayLabel).length;

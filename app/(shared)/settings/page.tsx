@@ -259,12 +259,14 @@ export default function SettingsPage() {
         )}
       </Section>
 
-      <Section title="نصب به‌عنوان اپ" hint="دفتر کلاس را مثل یک برنامه روی صفحه‌ی اصلی داشته باشید.">
+      <Section title="نصب به‌عنوان اپ" hint="CUBE  را مثل یک برنامه روی صفحه‌ی اصلی داشته باشید.">
         {install ? (
           <button onClick={() => install.prompt()} className="btn-primary">نصب برنامه</button>
         ) : (
           <p className="text-sm leading-7 text-muted">
-            اندروید (کروم): منوی ⋮ ← Install app. آیفون (سافاری): دکمه‌ی Share ← Add to Home Screen. رایانه: آیکن نصب در نوار آدرس.
+             اندروید (کروم): منوی ⋮ ← Install app.
+             آیفون (سافاری): دکمه‌ی Share ← Add to Home Screen.
+              دسکتاپ: آیکن نصب در نوار آدرس.
           </p>
         )}
       </Section>

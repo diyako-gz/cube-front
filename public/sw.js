@@ -7,10 +7,10 @@ self.addEventListener("push", (event) => {
   try {
     data = event.data ? event.data.json() : {};
   } catch (e) {
-    data = { title: "دفتر کلاس", body: event.data ? event.data.text() : "" };
+    data = { title: "CUBE", body: event.data ? event.data.text() : "" };
   }
   event.waitUntil(
-    self.registration.showNotification(data.title || "دفتر کلاس", {
+    self.registration.showNotification(data.title || "CUBE", {
       body: data.body || "",
       icon: "/icons/cube-mark.svg",
       badge: "/icons/icon-192.png",
