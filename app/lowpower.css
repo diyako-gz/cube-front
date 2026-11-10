@@ -1,0 +1,45 @@
+/* Loaded after globals.css (see layout.tsx). */
+
+/* ------------------------------------------------------------------
+   1) Cards never blur what is behind them. Only the header and the
+      bottom menu keep a frosted look.
+   ------------------------------------------------------------------ */
+.spot {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+nav[aria-label="منوی اصلی"] > div {
+  -webkit-backdrop-filter: blur(14px) saturate(130%) !important;
+  backdrop-filter: blur(14px) saturate(130%) !important;
+}
+
+/* ------------------------------------------------------------------
+   2) Low-power mode — <html data-perf="lite">
+      no animated background, no blur behind anything
+   ------------------------------------------------------------------ */
+html[data-perf="lite"] .aurora {
+  display: none !important;
+}
+
+html[data-perf="lite"] body {
+  background-color: rgb(var(--bg));
+}
+
+html[data-perf="lite"] *,
+html[data-perf="lite"] *::before,
+html[data-perf="lite"] *::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* without the blur, the frosted bars need a solid colour to stay readable */
+html[data-perf="lite"] header.app-header [class*="backdrop-blur"] {
+  background-color: rgb(var(--bg) / 0.97) !important;
+}
+
+html[data-perf="lite"] nav[aria-label="منوی اصلی"] > div {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+  background: rgb(var(--panel) / 0.98) !important;
+}
