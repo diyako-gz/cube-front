@@ -1,20 +1,26 @@
 "use client";
 import { useId, useState } from "react";
 import { api } from "@/lib/api";
+import { n } from "@/lib/format";
+import { useMe } from "@/components/Shell";
+import { UpgradeCard } from "@/components/UpgradeCard";
 import type { Student } from "@/lib/types";
 
-export function StudentForm({ initial, onDone, variant = "teacher" }: { initial?: Student; onDone: () => void; variant?: "teacher" | "coach" }) {
+export interface StudentCreateInput { name:string; username:string; password:string; phone:string; language:string; notes:string; packageSessions:number; price:number; cycleDays:number; alreadyPaid:boolean }
+export function StudentForm({ initial, prefill, onCreate, submitLabel, onDone, variant = "teacher" }: { initial?: Student; prefill?: Partial<Student>; onCreate?: (body:StudentCreateInput)=>Promise<void>; submitLabel?: string; onDone: () => void; variant?: "teacher" | "coach" }) {
+  const me = useMe();
   const coach = variant === "coach";
   const edit = !!initial;
+  const seed = initial ?? prefill;
   const formId = useId();
   const fieldId = (name: string) => `${formId}-${name}`;
   const [f, setF] = useState({
-    name: initial?.name ?? "", username: initial?.username ?? "", password: "",
-    phone: initial?.phone ?? "", language: initial?.language ?? "",
-    notes: initial?.notes ?? "",
-    packageSessions: String(initial?.packageSessions ?? 8),
-    price: String(initial?.price ?? ""),
-    cycleDays: String(initial?.cycleDays ?? 30),
+    name: seed?.name ?? "", username: seed?.username ?? "", password: "",
+    phone: seed?.phone ?? "", language: seed?.language ?? "",
+    notes: seed?.notes ?? "",
+    packageSessions: String(seed?.packageSessions ?? 8),
+    price: String(seed?.price ?? ""),
+    cycleDays: String(seed?.cycleDays ?? 30),
     alreadyPaid: false,
   });
   const [err, setErr] = useState("");
@@ -36,11 +42,21 @@ export function StudentForm({ initial, onDone, variant = "teacher" }: { initial?
     };
     try {
       if (edit) await api(`/students/${initial!.id}`, { method: "PUT", body });
+      else if (onCreate) await onCreate(body);
       else await api("/students", { method: "POST", body });
       onDone();
     } catch (e2) { setErr(e2 instanceof Error ? e2.message : "خطا"); }
     finally { setBusy(false); }
   };
+
+  // the free tier has a student limit (the server enforces it too)
+  if (!edit && me.plan && !me.plan.canAddStudent) {
+    return (
+      <UpgradeCard title="به سقف شاگردان رایگان رسیده‌اید">
+        نسخه‌ی رایگان تا {n(me.plan.maxStudents)} شاگرد را پوشش می‌دهد. با اشتراک می‌توانید شاگرد نامحدود اضافه کنید. شاگردان فعلی شما دست‌نخورده می‌مانند.
+      </UpgradeCard>
+    );
+  }
 
   return (
     <form onSubmit={submit} className="space-y-4">
@@ -63,7 +79,7 @@ export function StudentForm({ initial, onDone, variant = "teacher" }: { initial?
 
       <div><label className="label" htmlFor={fieldId("notes")}>یادداشت</label><textarea id={fieldId("notes")} className="input" rows={2} value={f.notes} onChange={(e) => up("notes", e.target.value)} /></div>
 
-      {!edit && (
+      {!edit && !onCreate && (
         <label className="flex items-center gap-2 text-sm">
           <input type="checkbox" checked={f.alreadyPaid} onChange={(e) => up("alreadyPaid", e.target.checked)} />
           شهریه‌ی این بسته را همین حالا پرداخت کرده است
@@ -71,7 +87,7 @@ export function StudentForm({ initial, onDone, variant = "teacher" }: { initial?
       )}
       {err && <p className="text-sm text-rose" role="alert">{err}</p>}
       <div className="flex justify-end">
-        <button disabled={busy} className="btn-primary">{edit ? "ذخیره‌ی تغییرات" : coach ? "افزودن ورزشکار" : "افزودن زبان‌آموز"}</button>
+        <button disabled={busy} className="btn-primary">{submitLabel ?? (edit ? "ذخیره‌ی تغییرات" : coach ? "افزودن ورزشکار" : "افزودن زبان‌آموز")}</button>
       </div>
     </form>
   );

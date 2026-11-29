@@ -7,11 +7,20 @@ import type { Exercise } from "@/lib/types";
 import { Modal } from "@/components/Modal";
 import { Spot } from "@/components/Spot";
 import { ShowMoreButton, useShowMore } from "@/components/ShowMore";
+import { PlanGate } from "@/components/PlanGate";
 import { ExerciseForm } from "@/components/coach/ExerciseForm";
 import { ExerciseMedia } from "@/components/coach/ExerciseMedia";
 import { PlusIcon, TrashIcon } from "@/components/coach/Icons";
 
 export default function LibraryPage() {
+  return (
+    <PlanGate feature="programs">
+      <LibraryContent />
+    </PlanGate>
+  );
+}
+
+function LibraryContent() {
   const [list, setList] = useState<Exercise[] | null>(null);
   const [err, setErr] = useState("");
   const [q, setQ] = useState("");

@@ -1,4 +1,5 @@
 "use client";
+import { GroupAgenda } from "@/components/groups/GroupAgenda";
 import { CardSetupNote } from "@/components/CardSetupNote";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -26,12 +27,15 @@ export default function DashboardPage() {
   const [inc, setInc] = useState<IncomeReport | null>(null);
   const [err, setErr] = useState("");
   const month = useMemo(() => jalaliMonth(0), []);
+  const reportsOpen = me.plan?.reports !== false; // the income report is part of the subscription
 
   const load = useCallback(() => {
     api<Dashboard>("/dashboard").then(setD).catch((e: Error) => setErr(e.message));
-    api<IncomeReport>(`/reports/income?from=${encodeURIComponent(month.from.toISOString())}&to=${encodeURIComponent(month.to.toISOString())}`)
-      .then(setInc).catch(() => {});
-  }, [month]);
+    if (reportsOpen) {
+      api<IncomeReport>(`/reports/income?from=${encodeURIComponent(month.from.toISOString())}&to=${encodeURIComponent(month.to.toISOString())}`)
+        .then(setInc).catch(() => {});
+    }
+  }, [month, reportsOpen]);
   useEffect(load, [load]);
 
   const pay = async (s: Student) => {
@@ -58,6 +62,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+ <GroupAgenda/>
       <section className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
         <Spot className="dashboard-hero flex flex-col justify-between p-8 sm:p-10">
           <div>
@@ -74,6 +79,13 @@ export default function DashboardPage() {
           </div>
         </Spot>
 
+        {!reportsOpen ? (
+          <Spot className="dashboard-income p-6">
+            <p className="text-sm text-muted">درآمد {month.label}</p>
+            <p className="mt-3 text-sm leading-7 text-fg/70">گزارش درآمد با اشتراک فعال می‌شود.</p>
+            <Link href="/plans" className="btn-ghost mt-4 inline-flex">مشاهده‌ی اشتراک‌ها</Link>
+          </Spot>
+        ) : (
         <Spot className="dashboard-income p-6">
           <p className="text-sm text-muted">درآمد {month.label}</p>
           <p className="glow mt-2 text-3xl font-black">
@@ -83,6 +95,7 @@ export default function DashboardPage() {
             <AreaChart values={series.map((p) => p.total)} interactive={false} />
           </div>
         </Spot>
+        )}
       </section>
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">

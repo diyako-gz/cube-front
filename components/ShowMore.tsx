@@ -23,7 +23,7 @@ export function ShowMoreButton({ rest, onClick, className = "" }: { rest: number
   return (
     <div className={`flex justify-center ${className}`}>
       <button type="button" className="btn-ghost" onClick={onClick}>
-        نمایش بیشتر ({n(rest)} حرکت دیگر)
+        نمایش بیشتر ({n(rest)} مورد دیگر)
       </button>
     </div>
   );

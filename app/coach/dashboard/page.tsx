@@ -29,12 +29,15 @@ export default function CoachDashboardPage() {
   const [inc, setInc] = useState<IncomeReport | null>(null);
   const [err, setErr] = useState("");
   const month = useMemo(() => jalaliMonth(0), []);
+  const reportsOpen = me.plan?.reports !== false; // the income report is part of the subscription
 
   const load = useCallback(() => {
     api<Dashboard>("/dashboard").then(setD).catch((e: Error) => setErr(e.message));
     api<CoachOverview>("/coach/overview").then(setO).catch((e: Error) => setErr(e.message));
-    api<IncomeReport>(`/reports/income?from=${encodeURIComponent(month.from.toISOString())}&to=${encodeURIComponent(month.to.toISOString())}`)
-      .then(setInc).catch(() => {});
+    if (reportsOpen) {
+      api<IncomeReport>(`/reports/income?from=${encodeURIComponent(month.from.toISOString())}&to=${encodeURIComponent(month.to.toISOString())}`)
+        .then(setInc).catch(() => {});
+    }
   }, [month]);
   useEffect(load, [load]);
 
@@ -83,11 +86,19 @@ export default function CoachDashboardPage() {
           </div>
         </Spot>
 
+        {!reportsOpen ? (
+          <Spot className="dashboard-income p-6">
+            <p className="text-sm text-muted">شهریه‌ی دریافتی {month.label}</p>
+            <p className="mt-3 text-sm leading-7 text-fg/70">گزارش درآمد با اشتراک فعال می‌شود.</p>
+            <Link href="/plans" className="btn-ghost mt-4 inline-flex">مشاهده‌ی اشتراک‌ها</Link>
+          </Spot>
+        ) : (
         <Spot className="dashboard-income p-6">
           <p className="text-sm text-muted">شهریه‌ی دریافتی {month.label}</p>
           <p className="glow mt-2 text-3xl font-black">{inc ? <CountUp value={inc.total} format={toman} /> : "…"}</p>
           <div className="mt-4"><AreaChart values={series.map((p) => p.total)} interactive={false} /></div>
         </Spot>
+        )}
       </section>
 
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">

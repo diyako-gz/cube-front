@@ -18,11 +18,15 @@ import { Tabs } from "@/components/Tabs";
 import { CoursesList, RenewBanner, CurrentCourseSessions } from "@/components/CoursePanel";
 import { MealBuilder } from "@/components/coach/MealBuilder";
 import { WorkoutBuilder } from "@/components/coach/WorkoutBuilder";
+import { PlanGate } from "@/components/PlanGate";
 import type { Course, Payment, Session, Student } from "@/lib/types";
 
+import type { Intake } from "@/lib/intake";
+import { IntakeDetails, IntakeHealthNotice } from "@/components/coach/IntakeDetails";
+
 interface Detail { student: Student; payments: Payment[]; sessions: Session[]; courses: Course[] }
-type Tab = "workout" | "meals" | "payments" | "sessions" | "courses" | "info";
-const TABS: Tab[] = ["workout", "meals", "payments", "sessions", "courses", "info"];
+type Tab = "intake" | "workout" | "meals" | "payments" | "sessions" | "courses" | "info";
+const TABS: Tab[] = ["intake", "workout", "meals", "payments", "sessions", "courses", "info"];
 
 function Row({ k, children }: { k: string; children: React.ReactNode }) {
   return (
@@ -38,6 +42,9 @@ export default function AthleteDetailPage() {
   const router = useRouter();
   const [d, setD] = useState<Detail | null>(null);
   const [err, setErr] = useState("");
+  const [intake, setIntake] = useState<Intake | null>(null);
+  const [intakeError, setIntakeError] = useState("");
+  const [intakeLoading, setIntakeLoading] = useState(true);
   const [tab, setTab] = useState<Tab>("workout");
   const [editing, setEditing] = useState(false);
   const [paying, setPaying] = useState(false);
@@ -55,6 +62,7 @@ export default function AthleteDetailPage() {
   }, [id]);
   useEffect(load, [load]);
   useVisibleRefresh(load);
+  useEffect(() => { setIntakeLoading(true); api<Intake | null>(`/athletes/${id}/intake`).then(v=>{setIntake(v);setIntakeError("");}).catch(e=>setIntakeError(e.message)).finally(()=>setIntakeLoading(false)); }, [id]);
 
   if (err) return <p className="text-rose">{err}</p>;
   if (!d) return <CubeLoader fullScreen={false} text="در حال بارگذاری " />;
@@ -120,6 +128,7 @@ export default function AthleteDetailPage() {
               component — six items are too many for that one to size correctly */}
           <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
             {([
+              { id: "intake", label: "اطلاعات اولیه" },
               { id: "workout", label: "تمرین" },
               { id: "meals", label: "تغذیه" },
               { id: "payments", label: `شهریه (${n(d.payments.length)})` },
@@ -141,8 +150,11 @@ export default function AthleteDetailPage() {
           </div>
 
           <div key={tab} className="animate-fade">
-            {tab === "workout" && <WorkoutBuilder athleteId={id} />}
-            {tab === "meals" && <MealBuilder athleteId={id} />}
+            {(tab === "workout" || tab === "meals" || tab === "intake") && intakeLoading && <p role="status">در حال خواندن اطلاعات اولیه…</p>}
+            {(tab === "workout" || tab === "meals" || tab === "intake") && intakeError && <p role="alert" className="mb-4 text-rose">اطلاعات سلامت دریافت نشد: {intakeError}</p>}
+            {tab === "intake" && !intakeLoading && !intakeError && <Spot className="p-6">{intake ? <IntakeDetails intake={intake}/> : <p className="text-muted">برای این ورزشکار فرم اولیه ثبت نشده است.</p>}</Spot>}
+            {tab === "workout" && !intakeLoading && !intakeError && <><IntakeHealthNotice intake={intake} kind="workout"/><PlanGate feature="programs"><WorkoutBuilder athleteId={id} /></PlanGate></>}
+            {tab === "meals" && !intakeLoading && !intakeError && <><IntakeHealthNotice intake={intake} kind="meals"/><PlanGate feature="programs"><MealBuilder athleteId={id} /></PlanGate></>}
 
             {tab === "payments" && (
               <div className="space-y-4">

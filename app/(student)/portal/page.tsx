@@ -1,4 +1,5 @@
 "use client";
+import { StudentGroups } from "@/components/groups/GroupAgenda";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { api } from "@/lib/api";
@@ -119,6 +120,7 @@ export default function PortalPage() {
 
   return (
     <div className="space-y-8">
+ <StudentGroups/>
       <header>
         <p className="text-sm text-muted">{p.teacherName ? (me.coachClient ? `مربی: ${p.teacherName}` : `کلاس‌های ${p.teacherName}`) : "پروفایل شما"}</p>
         <h1 className="h-page mt-2 text-4xl sm:text-5xl">{s.name}</h1>

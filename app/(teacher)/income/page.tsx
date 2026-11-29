@@ -9,8 +9,17 @@ import { CountUp } from "@/components/CountUp";
 import { Spot } from "@/components/Spot";
 import type { IncomeReport } from "@/lib/types";
 import { useVocab } from "@/lib/vocab";
+import { PlanGate } from "@/components/PlanGate";
 
 export default function IncomePage() {
+  return (
+    <PlanGate feature="reports" mode="replace">
+      <IncomeContent />
+    </PlanGate>
+  );
+}
+
+function IncomeContent() {
   const v = useVocab();
   const [back, setBack] = useState(0);
   const [r, setR] = useState<IncomeReport | null>(null);

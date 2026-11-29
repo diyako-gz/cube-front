@@ -3,6 +3,7 @@ import "./lowpower.css";
 import type { Metadata, Viewport } from "next";
 import { PwaRegister } from "@/components/PwaRegister";
 import { PERF_INIT_SCRIPT } from "@/lib/perf";
+import { GoogleAnalytics } from "@next/third-parties/google";
 
 export const metadata: Metadata = {
   title: "CUBE",
@@ -51,6 +52,7 @@ export default function RootLayout({
           <i />
         </div>
         {children}
+        <GoogleAnalytics gaId="G-884VM8NXKP" />
       </body>
     </html>
   );

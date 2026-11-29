@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { api, tokenStore } from "@/lib/api";
 import { PerfSwitch } from "@/components/PerfSwitch";
+import { PlanCard } from "@/components/PlanCard";
+import Link from "next/link";
 import { useMe } from "@/components/Shell";
 import { Spot } from "@/components/Spot";
 import type { SettingsInfo } from "@/lib/types";
@@ -291,6 +293,17 @@ export default function SettingsPage() {
           </p>
         )}
       </Section>
+      {me.role !== "student" && (
+        <div id="plan" className="scroll-mt-24">
+          <Section title="اشتراک من" hint="دوره‌ی آزمایشی، سقف شاگردان و نحوه‌ی تهیه‌ی اشتراک.">
+            <PlanCard />
+            {me.isAdmin && (
+              <Link href="/admin" className="btn-ghost mt-5 inline-flex">مدیریت اشتراک‌ها (ادمین)</Link>
+            )}
+          </Section>
+        </div>
+      )}
+
       <Section
         title="حالت کم‌مصرف"
         hint="برای گوشی‌های ضعیف یا وقتی می‌خواهید باتری کمتر مصرف شود: پس‌زمینه‌ی متحرک و محو پشت کادرها خاموش می‌شود تا برنامه روان‌تر کار کند."

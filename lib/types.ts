@@ -1,5 +1,28 @@
 export type Role = "teacher" | "coach" | "student";
-export interface Me { id: string; name: string; username: string; role: Role; coachClient?: boolean } // coachClient: a student whose trainer is a coach
+export interface PlanInfo {
+  groups: boolean;
+  tier: "free" | "trial" | "pro"; endsAt: string | null; daysLeft: number;
+  maxStudents: number; students: number; canAddStudent: boolean; // maxStudents 0 = unlimited
+  portal: boolean; programs: boolean; reports: boolean;
+  freeMaxStudents?: number; contact?: string;
+  prices?: { "1": number; "2": number; "3": number }; // Toman, for this account's role; 0 = not set
+  payCard?: { number: string; holder: string }; // the card a subscription is paid into
+  onlinePay?: boolean; // instant card-to-card checkout (blupal) is available
+}
+export interface Me {
+  id: string; name: string; username: string; role: Role;
+  coachClient?: boolean; // a student whose trainer is a coach
+  plan?: PlanInfo; // teachers/coaches: trial, subscription and what is unlocked
+  isAdmin?: boolean; // may open /admin
+  portalActive?: boolean; // students: false while their teacher/coach has no trial or subscription
+}
+export interface PlanInvoice {
+  id: string; months: number; days: number; priceToman: number;
+  finalRial: number; // the exact amount to transfer, in Rial
+  card: string; payLink: string; mode: "live" | "sandbox";
+  status: "pending" | "paid" | "expired" | "canceled"; expiresAt: string | null; paidAt: string | null;
+}
+export interface AdminUser { id: string; name: string; username: string; role: Role; createdAt: string; students: number; plan: PlanInfo }
 export type PayStatus = "unpaid" | "paid" | "due_soon" | "overdue";
 export interface Student {
   id: string; name: string; username: string; phone: string; language: string; notes: string;

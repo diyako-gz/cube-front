@@ -17,6 +17,8 @@ import { homeFor } from "@/lib/home";
 import type { AppNotification, Me, Role } from "@/lib/types";
 import { createPortal } from "react-dom";
 
+import { RegistrationBadge } from "@/components/coach/RegistrationBadge";
+
 const MeCtx = createContext<Me | null>(null);
 export const useMe = () => {
   const m = useContext(MeCtx);
@@ -25,12 +27,14 @@ export const useMe = () => {
 };
 
 const TEACHER_NAV = [
+  { href: "/classes", label: "کلاس‌ها" },
   { href: "/dashboard", label: "داشبورد" },
   { href: "/students", label: "زبان‌آموزان" },
   { href: "/schedule", label: "برنامه‌ی کلاس‌ها" },
   { href: "/income", label: "درآمد" },
 ];
 const COACH_NAV = [
+  { href: "/coach/registrations", label: "ثبت‌نام" },
   { href: "/coach/dashboard", label: "داشبورد" },
   { href: "/coach/athletes", label: "ورزشکاران" },
   { href: "/coach/schedule", label: "جلسه‌ها" },
@@ -389,7 +393,7 @@ export function Shell({
                     href={l.href}
                     className={`relative z-10 whitespace-nowrap rounded-full px-1 py-2.5 text-center text-xs transition-colors duration-300 sm:text-sm ${i === idx ? "font-bold text-neon" : "text-fg/65 hover:text-fg"}`}
                   >
-                    {l.label}
+                    {l.label}{l.href === "/coach/registrations" && <RegistrationBadge />}
                   </Link>
                 ))}
               </div>

@@ -1,4 +1,5 @@
 "use client";
+import { GroupAgenda } from "@/components/groups/GroupAgenda";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { dateLongFa, n } from "@/lib/format";
@@ -191,6 +192,7 @@ export default function SchedulePage() {
 
   return (
     <div className="space-y-8">
+ <GroupAgenda day={sel}/>
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1 className="h-page text-4xl">{v.schedule}</h1>
